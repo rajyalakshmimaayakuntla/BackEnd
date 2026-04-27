@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <input placeholder="Enter first number" id="n1">
+    <input placeholder="Enter second number" id="n2">
+    <button onclick="addnums(event)">Add</button>
+    <h3 id="res"></h3>
+    <script>
+        function addnums(ev){
+            ev.preventDefault()
+            var params=new URLSearchParams(window.location.search)
+            var un=params.get("un")
+            var ps=params.get("pswrd")
+            var a=+document.getElementById("n1").value
+            var b=+document.getElementById("n2").value
+            fetch(`http://localhost:3000/sum?x=${a}&y=${b}&un=${un}&pswrd=${ps}`)
+            .then((res)=>res.json())
+            .then((data)=>{
+                if(data.redirect){
+                    window.location.href="/loginform.html"
+                }
+                else{
+                    document.getElementById("res").innerText=data.result
+                }
+            })
+            
+        }
+    </script>
+</body>
+</html>

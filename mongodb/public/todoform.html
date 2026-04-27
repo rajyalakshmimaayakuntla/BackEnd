@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form>
+        <input type="text" id="ip">
+        <button onclick="addtodo(event)">Add Todo</button>
+    </form>
+    <div id="root"></div>
+    <script>
+        function addtodo(ev){
+            ev.preventDefault()
+            var val=document.getElementById("ip").value
+            fetch("/addtodo",
+            {
+                method:"POST",
+                headers:{
+                            "Content-Type":"application/json"
+                        },
+                body:JSON.stringify({ntd:val})
+            })
+            .then(()=>{
+                genUI()
+            })
+        }
+        function genUI(){
+            document.getElementById("root").innerHTML="nklji;j;j ;"
+            fetch("/getAlltodos")
+        .then((res)=>res.json())
+        .then((data)=>{
+           document.getElementById("root").innerHTML+= `<ul>
+            ${data.map((todo)=>{
+                return `<li>${todo.title}</li>`
+            }).join("")
+            }
+            </ul>`
+        })
+        }
+        genUI()
+    </script>
+</body>
+</html>

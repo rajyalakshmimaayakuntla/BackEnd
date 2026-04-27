@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <input type="text" placeholder="Enter your todo" id="ip"></input>
+    <button onclick="add(event)">Add</button>
+    <ul id="list">
+
+    </ul>
+</body>
+<script>
+    genUI()
+    function add(ev){
+        ev.preventDefault()
+        document.getElementById("list").innerHTML=""
+        var td=document.getElementById("ip").value
+        fetch(`http://localhost:3000/todoslist?todo=${td}`)
+        .then(()=>{})
+        .then(()=>genUI())
+    }
+    function genUI(){
+        document.getElementById("list").innerHTML=""
+        fetch(`http://localhost:3000/todos`)
+        .then((res)=>res.json())
+        .then((data)=>{
+            data.map((todo,i)=>{
+                var ntd=document.createElement("li")
+                ntd.innerText=todo
+                var btn=document.createElement("button")
+                btn.innerText="Delete"
+                btn.onclick=function(){
+                    deletetodo(i)
+                }
+                ntd.appendChild(btn)
+                document.getElementById("list").appendChild(ntd)
+            })
+        })
+    }
+    function deletetodo(ind){
+     fetch(`http://localhost:3000/deletetodo?id=${ind}`)
+     .then((res)=>res.json())
+     .then((data)=>genUI())
+    }
+</script>
+</html>

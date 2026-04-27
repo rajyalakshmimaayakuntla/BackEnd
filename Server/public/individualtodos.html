@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form>
+        <input type="text" placeholder="Enter your todo" id="todo">
+        <button onclick="addtodo(event)">Add Todo</button>
+    </form>
+    <ul id="todos"></ul>
+    <script>
+        function addtodo(ev){
+           ev.preventDefault()
+           var t=document.getElementById("todo").value
+           fetch(`http://localhost:3000/addtodo?todo=${t}`)
+           .then((res)=>displaytodos())
+        }
+        function displaytodos(){
+            document.getElementById("todos").innerHTML=""
+            fetch("http://localhost:3000/displaytodos")
+        .then((res)=>res.json())
+        .then((data)=>{
+            data.map((user)=>{
+                var todo=document.createElement("li")
+                todo.innerText=user.todo
+                document.getElementById("todos").appendChild(todo)
+            })
+        })
+        }
+        displaytodos()
+   </script>
+</body>
+</html>

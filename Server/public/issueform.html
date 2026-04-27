@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Issue Tracker</h1>
+    <h3 id="count"></h3>
+    <form>
+        <label>Enter the type of problem : </label>
+        <input autofocus type="text" placeholder="Enter Issue" id="ip1"><br/>
+        <label>Enter your Remarks : </label>
+        <textarea type="textArea" placeholder="Enter Remarks" id="ip2"></textarea><br/>
+        <button onclick="subIssue(event)">Submit Issue</button>
+    </form>
+    <input type="radio" name="sort" checked id="op1" onchange="checkradio()">All Issues</input>
+    <input type="radio" name="sort" id="op2" onchange="checkradio()">Completed Issues</input>
+    <input type="radio" name="sort" id="op3" onchange="checkradio()">Processing Issues</input>
+    <input type="radio" name="sort" id="op4" onchange="checkradio()">Pending Issues</input>
+    <table border="2px">
+        <thead>
+            <tr>
+            <th>Issue</th>
+            <th>Remarks</th>
+            <th>Status</th>
+            <th>Operations</th>
+        </tr>
+        </thead>
+        <tbody id="tbd"></tbody>
+    </table>
+    <script>
+        function checkradio(){
+            var op1=document.getElementById("op1")
+        var op2=document.getElementById("op2")
+        var op3=document.getElementById("op3")
+        var op4=document.getElementById("op4")
+        if(op1.checked){
+            console.log("All Issues");
+            fetch("http://localhost:3000/getAllissues")
+            .then((res=>res.json()))
+            .then((data)=>{ genTable(data)
+                document.getElementById("count").innerText="Total Issues : " +data.length
+            })
+            
+        }
+        if(op2.checked){
+            console.log("Completed Issues");
+            fetch("http://localhost:3000/completedissues")
+            .then((res)=>res.json())
+            .then((data)=>{console.log(data)
+                genTable(data)
+                document.getElementById("count").innerText="Completed Issues : " +data.length
+            })
+        }
+        if(op3.checked){
+            console.log("Processing Issues");
+            fetch("http://localhost:3000/processingissues")
+            .then((res)=>res.json())
+            .then((data)=>{console.log(data)
+                genTable(data)
+                document.getElementById("count").innerText="Processing Issues : " +data.length
+            })
+            
+        }
+        if(op4.checked){
+            console.log("Pending Issues");
+            fetch("http://localhost:3000/pendingissues")
+            .then((res)=>res.json())
+            .then((data)=>{console.log(data)
+                genTable(data)
+                document.getElementById("count").innerText="Pending Issues : " +data.length
+            })
+        }
+        }
+        function subIssue(ev){
+            ev.preventDefault()
+            var issue=document.getElementById("ip1").value
+            var remark=document.getElementById("ip2").value
+            fetch(`http://localhost:3000/issueform?i=${issue}&r=${remark}`)
+            .then((res)=>res.json())
+            .then((data)=>{
+                document.getElementById("ip1").value=""
+                document.getElementById("ip2").value=""
+                checkradio()})
+        }
+        function genTable(data){
+                var trs=document.getElementById("tbd")
+                trs.innerHTML=""
+                data.forEach((issue,id)=>{
+                    var tr=`<tr>
+                           <td>${issue.issue}</td>
+                           <td>${issue.remarks}</td>
+                           <td>${issue.status}</td>
+                           <td>${issue.status=="Pending..."?`<button onclick="proceed(${id})">Proceed</button>`:""}
+                               ${issue.status=="Processing..."?`<button onclick="closeissue(${id})">Close</button>`:""}
+                               <button onclick="deleteissue(${id})">Delete</button>
+                            </td>
+                          </tr>`
+                    trs.innerHTML+=tr;
+                })
+        }
+        function  deleteissue(i){
+            fetch(`http://localhost:3000/deleteissue/${i}`,
+               {method:"DELETE"}
+            )
+            .then((res)=>res.json())
+            .then((data)=>checkradio())
+        }
+        function proceed(id){
+            fetch(`http://localhost:3000/updateissue?id=${id}`,
+               {method:"PATCH"}
+            )
+            .then((res)=>res.json())
+            .then((data)=>{
+                checkradio()
+            })
+        }
+        function closeissue(id){
+            fetch(`http://localhost:3000/closeissue?id=${id}`,
+                {method:"PATCH"}
+            )
+            .then((res)=>res.json())
+            .then((data)=>checkradio())
+        }
+        fetch("http://localhost:3000/getAllissues")
+            .then((res=>res.json()))
+            .then((data)=>{ genTable(data)
+                document.getElementById("count").innerText="Total Issues : " +data.length
+            })
+    </script>
+</body>
+</html>

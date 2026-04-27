@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h2>Counter :<span id="count"></span> </h2>
+    <button onclick="dec()">Decrement</button>
+    <button onclick="inc()">Increment</button>
+    
+</body>
+<script>
+    fetch("/Counter")
+    .then((res)=>res.json())
+    .then((data)=>document.getElementById("count").innerText=data)
+    function dec(){
+        fetch("/Dec")
+        .then((res)=>res.json())
+        .then((data)=>document.getElementById("count").innerText=data)
+    }
+    function inc(){
+        fetch("/Inc")
+        .then((res)=>res.json())
+        .then((data)=>document.getElementById("count").innerText=data)
+    }
+</script> 
+</html>
